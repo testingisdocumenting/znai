@@ -113,4 +113,48 @@ describe("DocumentationNavigation", () => {
     expect(documentationNavigation.fullPageUrl("/chapter/page")).toEqual("/chapter/page");
     expect(documentationNavigation.fullPageUrl("chapter/page")).toEqual("/chapter/page");
   });
+
+  it("preserves current page when navigating to a hash-only url", () => {
+    setDocMeta({ id: "my-doc" });
+    window.history.replaceState({}, "", "/my-doc/chapter/page");
+
+    let notifiedUrl;
+    const listener = (url) => {
+      notifiedUrl = url;
+    };
+    documentationNavigation.addUrlChangeListener(listener);
+    try {
+      documentationNavigation.navigateToUrl("#section-a");
+    } finally {
+      documentationNavigation.removeUrlChangeListener(listener);
+    }
+
+    expect(documentationNavigation.extractPageLocation(notifiedUrl)).toEqual({
+      dirName: "chapter",
+      fileName: "page",
+      anchorId: "section-a",
+    });
+  });
+
+  it("preserves current page when replacing with a hash-only url", () => {
+    setDocMeta({ id: "my-doc" });
+    window.history.replaceState({}, "", "/my-doc/chapter/page");
+
+    let notifiedUrl;
+    const listener = (url) => {
+      notifiedUrl = url;
+    };
+    documentationNavigation.addUrlChangeListener(listener);
+    try {
+      documentationNavigation.replaceUrl("#section-b");
+    } finally {
+      documentationNavigation.removeUrlChangeListener(listener);
+    }
+
+    expect(documentationNavigation.extractPageLocation(notifiedUrl)).toEqual({
+      dirName: "chapter",
+      fileName: "page",
+      anchorId: "section-b",
+    });
+  });
 });

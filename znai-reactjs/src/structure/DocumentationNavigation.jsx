@@ -27,7 +27,7 @@ class DocumentationNavigation {
     this.listeners = [];
 
     window.addEventListener("popstate", (e) => {
-      this.notifyNewUrl(document.location.pathname + document.location.search + document.location.hash, e.state);
+      this.notifyNewUrl(currentDocumentUrl(), e.state);
     });
   }
 
@@ -78,12 +78,12 @@ class DocumentationNavigation {
     window.history.replaceState(state, null, window.location.href);
 
     window.history.pushState({ scrollTop: 0 }, null, url);
-    return this.notifyNewUrl(url);
+    return this.notifyNewUrl(currentDocumentUrl());
   }
 
   replaceUrl(url) {
     window.history.replaceState({}, null, url);
-    return this.notifyNewUrl(url);
+    return this.notifyNewUrl(currentDocumentUrl());
   }
 
   scrollToAnchor(anchorId) {
@@ -128,6 +128,10 @@ class DocumentationNavigation {
 
     return { dirName: parts[parts.length - 2], fileName: parts[parts.length - 1], anchorId: anchorId };
   }
+}
+
+function currentDocumentUrl() {
+  return document.location.pathname + document.location.search + document.location.hash;
 }
 
 function joinPageIdParts(docId, dirName, fileName) {
